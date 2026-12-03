@@ -22,7 +22,11 @@ code or assets — see Constraints.
 - Detect, on-device, when the user is viewing the short-form feed inside
   Instagram (Reels), TikTok (For You), or YouTube (Shorts).
 - Enforce a configurable daily limit on how many reels/shorts the user may
-  watch before the feed is locked with a full-screen overlay.
+  watch before the feed is locked with a full-screen overlay. This counts
+  individual reels/shorts watched (matching BrainPal's own counters, e.g.
+  "X reel bloqueado"), not time spent in the feed — a swipe-to-next-item
+  is a discrete, countable event the detection logic must recognize, in
+  addition to recognizing the screen itself.
 - Offer multiple unlock mechanisms once the daily limit is hit, all
   present from v1:
   - walk a configurable number of steps (pedometer)
@@ -116,9 +120,25 @@ Would count as failure even if "technically working":
 - NFC unlock: `NfcAdapter` (tag read, not HCE).
 - Target apps, in order: Instagram Reels, TikTok, YouTube Shorts.
 - Distribution: GitHub (source + Releases APK), not Play Store, v1.
+- **OEM battery-killing of the AccessibilityService is in scope for v1**,
+  not just upstream UI changes: this is the most common real-world failure
+  mode for long-running accessibility services (Samsung/Xiaomi/etc.
+  battery managers kill them), and the anti-goal of "fail visibly, not
+  silently" only holds if this is handled. v1 needs a persistent
+  foreground-service notification and a user-facing flow to request
+  battery-optimization exemption / re-enable accessibility when it's been
+  revoked.
 
 ## What's left to the builder
 
+- **Open question for Arm & Doni (not yet answered): is the daily limit
+  one shared count across Instagram+TikTok+YouTube combined, or a
+  separate limit per app?** This decides the Room schema (one counter vs.
+  three), the settings UI, and whether watching TikToks counts against the
+  Instagram budget. BrainPal's own strings suggest a single combined
+  config ("Pilih aplikasi" / choose-apps screen feeding one shared limit),
+  but this hasn't been confirmed with Arm & Doni and must be before the
+  data model is built.
 - **Riskiest unvalidated assumption:** the exact view-hierarchy signatures
   (resource IDs, content descriptions, or structural patterns) that mark
   "user is on the Reels/For-You/Shorts screen" in the *current* published
