@@ -86,6 +86,13 @@ Would count as failure even if "technically working":
   breaks blocking with no way to notice or recover — it should fail
   visibly (e.g. "detection may be out of date") rather than silently stop
   working.
+- Any data (reel counts, timestamps, unlock history, settings) leaving the
+  device. `AccessibilityService` is a highly sensitive permission that can
+  technically see anything on screen, not just the target apps — this is
+  an open-source project that strangers will eventually install and grant
+  that same permission to, so **no telemetry, no analytics, no network
+  calls of any kind**; everything stays in local storage. Being open
+  source is what makes this claim checkable, not just a stated policy.
 
 ## Constraints
 
