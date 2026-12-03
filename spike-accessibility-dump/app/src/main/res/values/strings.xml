@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Spike Dump</string>
+    <string name="accessibility_service_description">Throwaway spike: dumps UI tree of Instagram/TikTok/YouTube to logcat (tag SPIKE_DUMP) for research only. Not a real feature.</string>
+</resources>
