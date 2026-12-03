@@ -1,7 +1,6 @@
 # Reels/Shorts Blocker — Design Doc
 
-Status: approved by Arm & Doni on 2026-12-03 (approach + scope); handed to
-builder check before implementation plan.
+Status: approved by Arm & Doni on 2026-12-03.
 
 ## Intent & why
 
@@ -21,11 +20,16 @@ code or assets — see Constraints.
 
 - Detect, on-device, when the user is viewing the short-form feed inside
   Instagram (Reels), TikTok (For You), or YouTube (Shorts).
-- Enforce a configurable daily limit on how many reels/shorts the user may
-  watch before the feed is locked with a full-screen overlay. This counts
-  individual reels/shorts watched (matching BrainPal's own counters, e.g.
-  "X reel bloqueado"), not time spent in the feed — a swipe-to-next-item
-  is a discrete, countable event the detection logic must recognize, in
+- Enforce a single daily limit, user-configurable (no fixed default
+  baked into the design — the user picks the number), on how many
+  reels/shorts may be watched before the feed is locked with a full-screen
+  overlay. The limit is **one combined count shared across
+  Instagram+TikTok+YouTube**, not a separate budget per app — e.g.
+  watching 30 Reels and 20 Shorts against a limit of 50 locks TikTok too,
+  even if the user hasn't opened it yet that day. This counts individual
+  reels/shorts watched (matching BrainPal's own counters, e.g. "X reel
+  bloqueado"), not time spent in the feed — a swipe-to-next-item is a
+  discrete, countable event the detection logic must recognize, in
   addition to recognizing the screen itself.
 - Offer multiple unlock mechanisms once the daily limit is hit, all
   present from v1:
@@ -113,8 +117,9 @@ Would count as failure even if "technically working":
 - Language/framework: Kotlin, Jetpack Compose.
 - Detection: `AccessibilityService`.
 - Blocking UI: full-screen overlay via `SYSTEM_ALERT_WINDOW`.
-- Local storage: to be Room (SQLite) — standard choice for this kind of
-  local usage/streak data; flagged below for the builder to confirm scope.
+- Local storage: Room (SQLite) — standard choice for this kind of local
+  usage/streak data. Schema needs just one shared daily-count row (not one
+  per app), per the combined-limit decision above.
 - Step-counting unlock: Android `Sensor.TYPE_STEP_COUNTER` /
   `TYPE_STEP_DETECTOR`.
 - NFC unlock: `NfcAdapter` (tag read, not HCE).
@@ -131,14 +136,6 @@ Would count as failure even if "technically working":
 
 ## What's left to the builder
 
-- **Open question for Arm & Doni (not yet answered): is the daily limit
-  one shared count across Instagram+TikTok+YouTube combined, or a
-  separate limit per app?** This decides the Room schema (one counter vs.
-  three), the settings UI, and whether watching TikToks counts against the
-  Instagram budget. BrainPal's own strings suggest a single combined
-  config ("Pilih aplikasi" / choose-apps screen feeding one shared limit),
-  but this hasn't been confirmed with Arm & Doni and must be before the
-  data model is built.
 - **Riskiest unvalidated assumption:** the exact view-hierarchy signatures
   (resource IDs, content descriptions, or structural patterns) that mark
   "user is on the Reels/For-You/Shorts screen" in the *current* published
