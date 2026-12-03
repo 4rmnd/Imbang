@@ -31,13 +31,35 @@ code or assets — see Constraints.
   bloqueado"), not time spent in the feed — a swipe-to-next-item is a
   discrete, countable event the detection logic must recognize, in
   addition to recognizing the screen itself.
-- Offer multiple unlock mechanisms once the daily limit is hit, all
-  present from v1:
-  - walk a configurable number of steps (pedometer)
-  - tap a paired NFC card/tag
+- Offer multiple unlock mechanisms once the daily limit is hit. Two are
+  universally available (no special hardware needed) and must work on
+  every device:
   - forced scroll-to-unlock (scroll N times through a friction screen)
   - timed cooldown (wait out a pause before the feed reopens)
-- Track daily usage and a day-streak of staying under the limit.
+
+  Two more are offered only when the device has the matching hardware,
+  auto-detected at runtime — never assumed present:
+  - walk a configurable number of steps (pedometer — needs
+    `TYPE_STEP_COUNTER`/`TYPE_STEP_DETECTOR`)
+  - tap a paired NFC card/tag (needs NFC hardware)
+
+  The user picks which of the available methods they want as their
+  default; the app never requires a method the device can't support.
+- **Two modes, user-switchable: Mode Biasa (default on first install) and
+  Mode Ketat.** Both modes share one "pause blocking" action (user picks a
+  duration — e.g. 3 jam or 1 hari). In Mode Biasa this runs immediately.
+  In Mode Ketat, triggering it is gated behind completing one of the same
+  unlock methods above (scroll-to-unlock / cooldown / steps / NFC,
+  whichever the user picked as their Mode Ketat gate) — not a plain
+  confirmation popup (too easy to tap through while craving) and not a
+  next-day delay (blocks genuinely urgent access). This reuses the same
+  mechanisms already built for daily-limit unlock, so it's no extra
+  surface area, and the user controls how much friction they want by
+  which method they pick.
+- Track daily usage and a day-streak of staying under the limit. Store a
+  **timestamp per reel/short watched**, not just a daily counter — cheap
+  to store locally, and keeps the door open for richer Wrapped insights
+  (time-of-day patterns, etc.) without a later data-model migration.
 - Produce a periodic ("Wrapped"-style) personal recap of usage the user can
   view and optionally share as an image.
 - Ship as free, open source, no account required.
@@ -82,7 +104,12 @@ Would count as failure even if "technically working":
   logic.** Instagram, TikTok, and YouTube each have different internal UI
   structure (resource IDs / view hierarchies), and that structure can
   change when those apps update. This is an ongoing maintenance surface,
-  not a one-time build.
+  not a one-time build. All three apps have a distinct, selectable
+  feed tab in their bottom navigation (Instagram: Reels tab; YouTube:
+  Shorts tab; TikTok: Home tab, which carries the For You/Following feed)
+  — so detection is architecturally the same approach (detect which
+  bottom-nav tab is active) across all three; TikTok does not need a
+  different, whole-app-blocking approach.
 - **IP boundary on reverse engineering:** any reverse-engineering effort
   (e.g. using the REA tool Arm linked) is aimed at understanding
   Instagram/TikTok/YouTube's *own* UI structure well enough to detect their
@@ -121,10 +148,22 @@ Would count as failure even if "technically working":
   usage/streak data. Schema needs just one shared daily-count row (not one
   per app), per the combined-limit decision above.
 - Step-counting unlock: Android `Sensor.TYPE_STEP_COUNTER` /
-  `TYPE_STEP_DETECTOR`.
-- NFC unlock: `NfcAdapter` (tag read, not HCE).
+  `TYPE_STEP_DETECTOR`, offered only if the sensor is present.
+- NFC unlock: `NfcAdapter` (tag read, not HCE), offered only if the
+  device has NFC hardware.
 - Target apps, in order: Instagram Reels, TikTok, YouTube Shorts.
+- **Build/validation order**: validate detection + one unlock mechanism
+  end-to-end on Instagram first (real device, real app build) before
+  expanding to TikTok and YouTube and the remaining unlock methods. The
+  shipped v1 still needs every feature in Goals — this only sequences the
+  *order of building and proving it works*, to avoid sinking effort into
+  all three apps before the core detection assumption is confirmed at
+  all. See `validate-before-build`.
 - Distribution: GitHub (source + Releases APK), not Play Store, v1.
+- Onboarding: a clear README covering manual permission setup (no
+  in-app guided permission screens for v1 — those are worth building once
+  this is a public release for strangers to install, not for v1 where
+  Arm & Doni are the only install target).
 - **OEM battery-killing of the AccessibilityService is in scope for v1**,
   not just upstream UI changes: this is the most common real-world failure
   mode for long-running accessibility services (Samsung/Xiaomi/etc.
@@ -144,8 +183,6 @@ Would count as failure even if "technically working":
   This is exactly the kind of assumption `validate-before-build` exists to
   de-risk with a small spike before full build, and should be done per
   target app before committing to the detection architecture for that app.
-- Whether a device lacking a hardware step-counter sensor should fall back
-  to another unlock method or be excluded from that option.
 - NFC card pairing flow (how a user registers which physical tag/card
   unlocks their install).
 - Exact content and share format for the periodic recap (e.g. which stats,
