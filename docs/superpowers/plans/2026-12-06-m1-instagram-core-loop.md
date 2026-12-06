@@ -37,9 +37,9 @@ Also: `docs/superpowers/specs/2026-12-03-reels-blocker-design.md`,
 - Kotlin + Jetpack Compose (PRD/design doc decision).
 - `minSdk = 26`, matching the already-built spike project (author's call —
   not pinned elsewhere; carry forward unless Arm overrides).
-- Application ID `com.armdoni.reelsblocker` (author's call — PRD Open
-  Questions leaves the final package ID undecided; this is provisional and
-  must not collide with BrainPal's `com.brainrot.android`).
+- Project name: **Imbang** (confirmed by Arm, 2026-12-06). Application ID
+  `com.armdoni.imbang`, repo name `imbang` — must not collide with
+  BrainPal's `com.brainrot.android`.
 - No network calls of any kind; no analytics/telemetry library of any kind
   (PRD FR-23). This task set must not add an HTTP client, analytics SDK, or
   crash-reporter dependency.
@@ -85,7 +85,7 @@ Also: `docs/superpowers/specs/2026-12-03-reels-blocker-design.md`,
 ## File Structure
 
 ```
-app/src/main/java/com/armdoni/reelsblocker/
+app/src/main/java/com/armdoni/imbang/
   detection/
     NodeSnapshot.kt                 # framework-independent tree model
     InstagramReelsDetector.kt       # pure function: NodeSnapshot -> Boolean
@@ -111,8 +111,8 @@ app/src/main/AndroidManifest.xml    # modify: service + permissions
 ### Task 1: Instagram Reels detector (pure logic)
 
 **Files:**
-- Create: `app/src/main/java/com/armdoni/reelsblocker/detection/NodeSnapshot.kt`
-- Create: `app/src/main/java/com/armdoni/reelsblocker/detection/InstagramReelsDetector.kt`
+- Create: `app/src/main/java/com/armdoni/imbang/detection/NodeSnapshot.kt`
+- Create: `app/src/main/java/com/armdoni/imbang/detection/InstagramReelsDetector.kt`
 - Test: `app/src/test/java/com/armdoni/reelsblocker/detection/InstagramReelsDetectorTest.kt`
 
 **Interfaces:**
@@ -175,7 +175,7 @@ Expected: PASS (4/4)
 - [ ] **Step 5: Commit**
 
 ```bash
-git add app/src/main/java/com/armdoni/reelsblocker/detection app/src/test/java/com/armdoni/reelsblocker/detection
+git add app/src/main/java/com/armdoni/imbang/detection app/src/test/java/com/armdoni/reelsblocker/detection
 git commit -m "feat: add Instagram Reels detector (pure logic)"
 ```
 
@@ -184,11 +184,11 @@ git commit -m "feat: add Instagram Reels detector (pure logic)"
 ### Task 2: Daily limit data layer
 
 **Files:**
-- Create: `app/src/main/java/com/armdoni/reelsblocker/data/ReelWatchEvent.kt`
-- Create: `app/src/main/java/com/armdoni/reelsblocker/data/ReelWatchDao.kt`
-- Create: `app/src/main/java/com/armdoni/reelsblocker/data/ReelsDatabase.kt`
-- Create: `app/src/main/java/com/armdoni/reelsblocker/data/DailyLimitSettings.kt`
-- Create: `app/src/main/java/com/armdoni/reelsblocker/data/DailyLimitRepository.kt`
+- Create: `app/src/main/java/com/armdoni/imbang/data/ReelWatchEvent.kt`
+- Create: `app/src/main/java/com/armdoni/imbang/data/ReelWatchDao.kt`
+- Create: `app/src/main/java/com/armdoni/imbang/data/ReelsDatabase.kt`
+- Create: `app/src/main/java/com/armdoni/imbang/data/DailyLimitSettings.kt`
+- Create: `app/src/main/java/com/armdoni/imbang/data/DailyLimitRepository.kt`
 - Test: `app/src/test/java/com/armdoni/reelsblocker/data/DailyLimitRepositoryTest.kt` (Robolectric)
 
 **Interfaces:**
@@ -273,7 +273,7 @@ Expected: PASS (5/5)
 - [ ] **Step 5: Commit**
 
 ```bash
-git add app/src/main/java/com/armdoni/reelsblocker/data app/src/test/java/com/armdoni/reelsblocker/data
+git add app/src/main/java/com/armdoni/imbang/data app/src/test/java/com/armdoni/reelsblocker/data
 git commit -m "feat: add daily limit data layer (Room + DataStore)"
 ```
 
@@ -282,8 +282,8 @@ git commit -m "feat: add daily limit data layer (Room + DataStore)"
 ### Task 3: Accessibility service wiring (node mapping + debounce)
 
 **Files:**
-- Create: `app/src/main/java/com/armdoni/reelsblocker/accessibility/NodeSnapshotMapper.kt`
-- Create: `app/src/main/java/com/armdoni/reelsblocker/accessibility/ReelsAccessibilityService.kt`
+- Create: `app/src/main/java/com/armdoni/imbang/accessibility/NodeSnapshotMapper.kt`
+- Create: `app/src/main/java/com/armdoni/imbang/accessibility/ReelsAccessibilityService.kt`
 - Create: `app/src/main/res/xml/accessibility_service_config.xml`
 - Modify: `app/src/main/AndroidManifest.xml` — register the service, request
   `BIND_ACCESSIBILITY_SERVICE`, point at the config XML (same shape as
@@ -384,7 +384,7 @@ step has no automated pass/fail output, only a human observation.
 - [ ] **Step 7: Commit**
 
 ```bash
-git add app/src/main/java/com/armdoni/reelsblocker/accessibility app/src/main/res/xml/accessibility_service_config.xml app/src/main/AndroidManifest.xml app/src/test/java/com/armdoni/reelsblocker/accessibility
+git add app/src/main/java/com/armdoni/imbang/accessibility app/src/main/res/xml/accessibility_service_config.xml app/src/main/AndroidManifest.xml app/src/test/java/com/armdoni/reelsblocker/accessibility
 git commit -m "feat: wire Accessibility Service to detector and debouncer"
 ```
 
@@ -393,8 +393,8 @@ git commit -m "feat: wire Accessibility Service to detector and debouncer"
 ### Task 4: Overlay — lock screen with scroll-to-unlock
 
 **Files:**
-- Create: `app/src/main/java/com/armdoni/reelsblocker/overlay/BlockOverlayController.kt`
-- Create: `app/src/main/java/com/armdoni/reelsblocker/overlay/BlockOverlayContent.kt`
+- Create: `app/src/main/java/com/armdoni/imbang/overlay/BlockOverlayController.kt`
+- Create: `app/src/main/java/com/armdoni/imbang/overlay/BlockOverlayContent.kt`
 - Test: `app/src/test/java/com/armdoni/reelsblocker/overlay/ScrollUnlockCounterTest.kt`
 
 **Interfaces:**
@@ -468,7 +468,7 @@ leave the overlay stuck on top of the home screen (Review Focus item 3).
 - [ ] **Step 7: Commit**
 
 ```bash
-git add app/src/main/java/com/armdoni/reelsblocker/overlay app/src/test/java/com/armdoni/reelsblocker/overlay
+git add app/src/main/java/com/armdoni/imbang/overlay app/src/test/java/com/armdoni/reelsblocker/overlay
 git commit -m "feat: add block overlay with scroll-to-unlock"
 ```
 
@@ -477,8 +477,8 @@ git commit -m "feat: add block overlay with scroll-to-unlock"
 ### Task 5: End-to-end wiring and settings entry point
 
 **Files:**
-- Create: `app/src/main/java/com/armdoni/reelsblocker/MainActivity.kt`
-- Modify: `app/src/main/java/com/armdoni/reelsblocker/accessibility/ReelsAccessibilityService.kt:` wire in `BlockOverlayController.show/hide` on the debounced state + `isLimitReached()` result from Task 2/3/4.
+- Create: `app/src/main/java/com/armdoni/imbang/MainActivity.kt`
+- Modify: `app/src/main/java/com/armdoni/imbang/accessibility/ReelsAccessibilityService.kt:` wire in `BlockOverlayController.show/hide` on the debounced state + `isLimitReached()` result from Task 2/3/4.
 
 **Interfaces:**
 - Consumes: everything from Tasks 1–4.
@@ -509,6 +509,6 @@ today's count (Room persistence).
 - [ ] **Step 4: Commit**
 
 ```bash
-git add app/src/main/java/com/armdoni/reelsblocker/MainActivity.kt app/src/main/java/com/armdoni/reelsblocker/accessibility/ReelsAccessibilityService.kt
+git add app/src/main/java/com/armdoni/imbang/MainActivity.kt app/src/main/java/com/armdoni/imbang/accessibility/ReelsAccessibilityService.kt
 git commit -m "feat: wire end-to-end Instagram Reels blocking loop (M1)"
 ```
