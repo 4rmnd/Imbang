@@ -70,3 +70,51 @@ Sesuai README-SPIKE.md: kode spike ini throwaway, jangan dilanjutin jadi app
 utama. Kalau bikin app final nanti, pakai dua signature Instagram/YouTube di
 atas langsung; untuk TikTok butuh riset ulang atau strategi deteksi yang
 berbeda sebelum bisa diimplementasikan dengan percaya diri.
+
+## Addendum — analisis ulang raw log (2026-12-06)
+
+Resource-id TikTok memang terbukti gak reliable (obfuscated, berubah tiap
+build). Tapi analisis terhadap isi mentah `spike-log-tiktok-youtube-1.txt`
+(221 event TikTok) dan `spike-log.txt` (250 event TikTok) nemu heuristik
+alternatif yang gak bergantung resource-id sama sekali: **kombinasi label
+content-description/text di chip-row atas layar Beranda**.
+
+### Temuan
+
+Tiap event dikelompokkan berdasarkan isi teks/desc yang muncul. Hasilnya:
+
+- **Beranda (Home/For You)**: selalu menyertakan label chip
+  `"Mengikuti"` + `"Komunitas"` + `"Saran"` secara bersamaan (plus label
+  lokasi yang berubah-ubah, misal "Banyuwangi" — ini kemungkinan
+  personalisasi per-user/lokasi, JANGAN dipakai sebagai sinyal tetap).
+  127/221 event (file 1), 74/250 event (file 2).
+- **Profil**: signature beda total (`@<username>`, `Bisik-bisik`,
+  "Agar hanya Anda yang dapat melihat video Anda..."). Gak pernah overlap
+  sama set chip Beranda. 46/221 event (file 1).
+- **Kotak Masuk (Inbox)**: signature beda total ("Aktivitas dan pengikut
+  baru", "Kontak", "Mengobrol dengan kontak"). 176/250 event, gak overlap.
+- **Cari (Search)**: signature beda total (judul-judul video trending,
+  "Tanya AI"). 48/221 event, gak overlap.
+
+Dicoba juga hitung jumlah node video player (class `X.01dv`, muncul
+`desc="Video"`) per event sebagai sinyal alternatif — ternyata **noisy**,
+jumlahnya naik-turun 0/1/2 bahkan saat masih di Beranda (kemungkinan race
+antara event accessibility dengan animasi transisi video), jadi JANGAN
+dipakai sebagai sinyal utama. Chip-label text jauh lebih stabil.
+
+### Kesimpulan revisi
+
+TikTok Home/For You **feasible dideteksi**, tapi caranya beda dari
+Instagram/YouTube: pakai **pencocokan teks label chip** ("Mengikuti" +
+"Komunitas" + "Saran", di perangkat & locale Bahasa Indonesia yang diuji),
+bukan resource-id.
+
+**Risiko yang perlu disadari (beda jenis dari resource-id churn):**
+- Label-nya locale-dependent — device berbahasa Inggris kemungkinan nampilin
+  "Following"/"Community"/"Suggested" atau susunan beda, perlu daftar
+  per-locale, bukan satu string tetap.
+- Masih bisa rusak kalau TikTok redesign chip-row-nya (ganti nama/susunan
+  label) — tapi ini jenis perubahan yang biasanya lebih jarang & lebih
+  gampang ketahuan (nongol di UI, bukan di balik layar) dibanding
+  resource-id yang berubah tiap build karena obfuscation otomatis.
+- Baru diuji di 1 device, 1 akun, 1 sesi — belum across-device/account.
