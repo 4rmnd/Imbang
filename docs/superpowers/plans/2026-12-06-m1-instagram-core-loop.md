@@ -113,7 +113,7 @@ app/src/main/AndroidManifest.xml    # modify: service + permissions
 **Files:**
 - Create: `app/src/main/java/com/armdoni/imbang/detection/NodeSnapshot.kt`
 - Create: `app/src/main/java/com/armdoni/imbang/detection/InstagramReelsDetector.kt`
-- Test: `app/src/test/java/com/armdoni/reelsblocker/detection/InstagramReelsDetectorTest.kt`
+- Test: `app/src/test/java/com/armdoni/imbang/detection/InstagramReelsDetectorTest.kt`
 
 **Interfaces:**
 - Produces: `data class NodeSnapshot(val className: String, val resourceId: String?, val text: String?, val contentDescription: String?, val children: List<NodeSnapshot>)`
@@ -175,7 +175,7 @@ Expected: PASS (4/4)
 - [ ] **Step 5: Commit**
 
 ```bash
-git add app/src/main/java/com/armdoni/imbang/detection app/src/test/java/com/armdoni/reelsblocker/detection
+git add app/src/main/java/com/armdoni/imbang/detection app/src/test/java/com/armdoni/imbang/detection
 git commit -m "feat: add Instagram Reels detector (pure logic)"
 ```
 
@@ -189,7 +189,7 @@ git commit -m "feat: add Instagram Reels detector (pure logic)"
 - Create: `app/src/main/java/com/armdoni/imbang/data/ReelsDatabase.kt`
 - Create: `app/src/main/java/com/armdoni/imbang/data/DailyLimitSettings.kt`
 - Create: `app/src/main/java/com/armdoni/imbang/data/DailyLimitRepository.kt`
-- Test: `app/src/test/java/com/armdoni/reelsblocker/data/DailyLimitRepositoryTest.kt` (Robolectric)
+- Test: `app/src/test/java/com/armdoni/imbang/data/DailyLimitRepositoryTest.kt` (Robolectric)
 
 **Interfaces:**
 - Consumes: nothing from Task 1.
@@ -273,7 +273,7 @@ Expected: PASS (5/5)
 - [ ] **Step 5: Commit**
 
 ```bash
-git add app/src/main/java/com/armdoni/imbang/data app/src/test/java/com/armdoni/reelsblocker/data
+git add app/src/main/java/com/armdoni/imbang/data app/src/test/java/com/armdoni/imbang/data
 git commit -m "feat: add daily limit data layer (Room + DataStore)"
 ```
 
@@ -290,7 +290,7 @@ git commit -m "feat: add daily limit data layer (Room + DataStore)"
   `spike-accessibility-dump/app/src/main/AndroidManifest.xml` — do not
   copy that file's Kotlin code, only this manifest *pattern*, per the
   Do-Not-Touch note in the PRD).
-- Test: `app/src/test/java/com/armdoni/reelsblocker/accessibility/ReelsStateDebouncerTest.kt`
+- Test: `app/src/test/java/com/armdoni/imbang/accessibility/ReelsStateDebouncerTest.kt`
 
 **Interfaces:**
 - Consumes: `InstagramReelsDetector.isReelsScreen` (Task 1),
@@ -384,7 +384,7 @@ step has no automated pass/fail output, only a human observation.
 - [ ] **Step 7: Commit**
 
 ```bash
-git add app/src/main/java/com/armdoni/imbang/accessibility app/src/main/res/xml/accessibility_service_config.xml app/src/main/AndroidManifest.xml app/src/test/java/com/armdoni/reelsblocker/accessibility
+git add app/src/main/java/com/armdoni/imbang/accessibility app/src/main/res/xml/accessibility_service_config.xml app/src/main/AndroidManifest.xml app/src/test/java/com/armdoni/imbang/accessibility
 git commit -m "feat: wire Accessibility Service to detector and debouncer"
 ```
 
@@ -395,7 +395,7 @@ git commit -m "feat: wire Accessibility Service to detector and debouncer"
 **Files:**
 - Create: `app/src/main/java/com/armdoni/imbang/overlay/BlockOverlayController.kt`
 - Create: `app/src/main/java/com/armdoni/imbang/overlay/BlockOverlayContent.kt`
-- Test: `app/src/test/java/com/armdoni/reelsblocker/overlay/ScrollUnlockCounterTest.kt`
+- Test: `app/src/test/java/com/armdoni/imbang/overlay/ScrollUnlockCounterTest.kt`
 
 **Interfaces:**
 - Consumes: `DailyLimitRepository.grantExtraAllowance` (Task 2).
@@ -468,7 +468,7 @@ leave the overlay stuck on top of the home screen (Review Focus item 3).
 - [ ] **Step 7: Commit**
 
 ```bash
-git add app/src/main/java/com/armdoni/imbang/overlay app/src/test/java/com/armdoni/reelsblocker/overlay
+git add app/src/main/java/com/armdoni/imbang/overlay app/src/test/java/com/armdoni/imbang/overlay
 git commit -m "feat: add block overlay with scroll-to-unlock"
 ```
 
