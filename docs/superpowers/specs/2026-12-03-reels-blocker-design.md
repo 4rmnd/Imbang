@@ -182,14 +182,25 @@ Would count as failure even if "technically working":
 
 ## What's left to the builder
 
-- **Riskiest unvalidated assumption:** the exact view-hierarchy signatures
-  (resource IDs, content descriptions, or structural patterns) that mark
-  "user is on the Reels/For-You/Shorts screen" in the *current* published
-  builds of Instagram, TikTok, and YouTube. This can only be confirmed by
-  empirical testing against real devices/app builds, not from this doc.
-  This is exactly the kind of assumption `validate-before-build` exists to
-  de-risk with a small spike before full build, and should be done per
-  target app before committing to the detection architecture for that app.
+- **Detection signatures — validated via spike (2026-12-06), see
+  `spike-accessibility-dump/FINDINGS.md`:**
+  - Instagram Reels: resource IDs `clips_viewer_view_pager` and
+    `clips_expanded_touch_view` — reliable, never seen outside Reels.
+  - YouTube Shorts: resource ID `reel_time_bar` — reliable, never seen
+    outside Shorts.
+  - TikTok Home/For You: resource IDs are **not usable** (obfuscated,
+    change per build/code-shrinking pass). Instead, use a **text/
+    content-description chip-label match**: the combination of
+    `"Mengikuti"` + `"Komunitas"` + `"Saran"` appearing together (labels
+    in the top chip-row shown only on the Home tab) reliably separated
+    Home from Profile/Search/Inbox across 471 captured events on the
+    tested device. This is **locale-dependent** — needs a per-locale
+    label set (Indonesian confirmed; other locales show different chip
+    text and are unconfirmed) — and is a different *kind* of fragility
+    than resource-id churn: it breaks when TikTok visibly redesigns that
+    chip row (rarer, user-visible when it happens) rather than on every
+    obfuscated rebuild. Tested on one device/account/session only — not
+    yet confirmed across devices or TikTok versions.
 - NFC card pairing flow (how a user registers which physical tag/card
   unlocks their install).
 - Exact content and share format for the periodic recap (e.g. which stats,
